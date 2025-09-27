@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack Data Structure Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Consolas', monospace;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 1200px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .definition-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: left;
+        }
+
+        .definition-section h2 {
+            color: #FFD700;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .definition-section h2::before {
+            content: "📚";
+            font-size: 1.2rem;
+        }
+
+        .definition-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #E8E8E8;
+        }
+
+        .operations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .operation-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .operation-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .operation-card.push { border-left-color: #4CAF50; }
+        .operation-card.pop { border-left-color: #FF5722; }
+        .operation-card.peek { border-left-color: #2196F3; }
+        .operation-card.empty { border-left-color: #FF9800; }
+        .operation-card.size { border-left-color: #9C27B0; }
+
+        .operation-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #FFD700;
+        }
+
+        .operation-desc {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #CCCCCC;
+        }
+
+        .complexity {
+            font-size: 0.8rem;
+            color: #90EE90;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            max-width: 1400px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .visualization-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            min-width: 350px;
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .code-panel {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            width: 100px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 15px rgba(74, 144, 226, 0.5);
+            transform: scale(1.05);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stack-container {
+            position: relative;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .stack-item {
+            width: 200px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            border: 2px solid #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .stack-item.pushing {
+            animation: pushAnimation 0.6s ease-out;
+        }
+
+        .stack-item.popping {
+            animation: popAnimation 0.6s ease-out forwards;
+        }
+
+        @keyframes pushAnimation {
+            0% {
+                transform: translateY(-100px) scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes popAnimation {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+            }
+            100% {
+                transform: translateY(-100px) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .stack-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .code-header {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4CAF50;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .code-block h3 {
+            color: #FFA726;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        pre {
+            color: #E8E8E8;
+            line-height: 1.6;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+
+        .keyword { color: #569CD6; }
+        .string { color: #CE9178; }
+        .comment { color: #6A9955; font-style: italic; }
+        .function { color: #DCDCAA; }
+        .number { color: #B5CEA8; }
+
+        .empty-stack {
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .top-indicator {
+            position: absolute;
+            right: -80px;
+            background: #ff4757;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stack-item:last-child .top-indicator {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Stack Data Structure</h1>
+        <p>Interactive visualization with Python implementation - LIFO (Last In, First Out)</p>
+        
+        <div class="definition-section">
+            <h2>What is a Stack?</h2>
+            <div class="definition-text">
+                <ul style="list-style: none; padding-left: 0;">
+                    <li><strong>• Definition:</strong> A linear data structure that follows the <strong>LIFO (Last In, First Out)</strong> principle</li>
+                    <li><strong>• Real-world analogy:</strong> Like a stack of plates - you can only add or remove from the top</li>
+                    <li><strong>• Access pattern:</strong> The last element added is the first one to be removed</li>
+                    <li><strong>• Operations:</strong> All insertions and deletions happen at one end called the "top"</li>
+                    <li><strong>• Implementation:</strong> Can be implemented using arrays, linked lists, or built-in data structures</li>
+                    <li><strong>• Applications:</strong> Function calls, undo operations, expression evaluation, backtracking algorithms</li>
+                    <li><strong>• Performance:</strong> All basic operations run in O(1) constant time</li>
+                </ul>
+            </div>
+            
+            <h2>Stack Operations</h2>
+            <div class="operations-grid">
+                <div class="operation-card push">
+                    <div class="operation-title">🔄 Push</div>
+                    <div class="operation-desc">Add an element to the top of the stack</div>
+                    <div class="complexity">Time: O(1)</div>
+                </div>
+                <div class="operation-card pop">
+                    <div class="operation-title">↗️ Pop</div>
+                    <div class="operation-desc">Remove and return the top element from the stack</div>
+                    <div class="complexity">Time: O(1)</div>
+                </div>
+                <div class="operation-card peek">
+                    <div class="operation-title">👁️ Peek/Top</div>
+                    <div class="operation-desc">View the top element without removing it</div>
+                    <div class="complexity">Time: O(1)</div>
+                </div>
+                <div class="operation-card empty">
+                    <div class="operation-title">❓ IsEmpty</div>
+                    <div class="operation-desc">Check if the stack contains any elements</div>
+                    <div class="complexity">Time: O(1)</div>
+                </div>
+                <div class="operation-card size">
+                    <div class="operation-title">📏 Size</div>
+                    <div class="operation-desc">Return the number of elements in the stack</div>
+                    <div class="complexity">Time: O(1)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="visualization-panel">
+            <div class="controls">
+                <div class="input-group">
+                    <input type="text" id="pushValue" placeholder="Value" maxlength="10">
+                    <button onclick="pushToStack()">Push</button>
+                </div>
+                <button onclick="popFromStack()">Pop</button>
+                <button onclick="peekStack()">Peek</button>
+                <button onclick="clearStack()">Clear</button>
+            </div>
+
+            <div class="stack-container" id="stackContainer">
+                <div class="empty-stack" id="emptyMessage">Stack is empty</div>
+            </div>
+
+            <div class="stack-info">
+                <div class="info-item">
+                    <div class="info-label">Size</div>
+                    <div class="info-value" id="stackSize">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Top Element</div>
+                    <div class="info-value" id="topElement">None</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Is Empty?</div>
+                    <div class="info-value" id="isEmpty">True</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-panel">
+            <div class="code-header">Python Implementation</div>
+            
+            <div class="code-block">
+                <h3>Stack Class Definition</h3>
+                <pre><code><span class="keyword">class</span> <span class="function">Stack</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(<span class="keyword">self</span>):
+        <span class="comment"># Initialize empty stack using list</span>
+        <span class="keyword">self</span>.items = []
+    
+    <span class="keyword">def</span> <span class="function">is_empty</span>(<span class="keyword">self</span>):
+        <span class="comment"># Check if stack is empty</span>
+        <span class="keyword">return</span> <span class="function">len</span>(<span class="keyword">self</span>.items) == <span class="number">0</span>
+    
+    <span class="keyword">def</span> <span class="function">size</span>(<span class="keyword">self</span>):
+        <span class="comment"># Return number of items in stack</span>
+        <span class="keyword">return</span> <span class="function">len</span>(<span class="keyword">self</span>.items)</code></pre>
+            </div>
+
+            <div class="code-block">
+                <h3>Stack Operations</h3>
+                <pre><code><span class="keyword">def</span> <span class="function">push</span>(<span class="keyword">self</span>, item):
+    <span class="comment"># Add item to top of stack</span>
+    <span class="keyword">self</span>.items.append(item)
+    <span class="function">print</span>(<span class="string">f"Pushed {item} to stack"</span>)
+
+<span class="keyword">def</span> <span class="function">pop</span>(<span class="keyword">self</span>):
+    <span class="comment"># Remove and return top item</span>
+    <span class="keyword">if</span> <span class="keyword">self</span>.is_empty():
+        <span class="keyword">raise</span> <span class="function">Exception</span>(<span class="string">"Stack is empty"</span>)
+    item = <span class="keyword">self</span>.items.pop()
+    <span class="function">print</span>(<span class="string">f"Popped {item} from stack"</span>)
+    <span class="keyword">return</span> item
+
+<span class="keyword">def</span> <span class="function">peek</span>(<span class="keyword">self</span>):
+    <span class="comment"># Return top item without removing</span>
+    <span class="keyword">if</span> <span class="keyword">self</span>.is_empty():
+        <span class="keyword">raise</span> <span class="function">Exception</span>(<span class="string">"Stack is empty"</span>)
+    <span class="keyword">return</span> <span class="keyword">self</span>.items[-<span class="number">1</span>]</code></pre>
+            </div>
+
+            <div class="code-block">
+                <h3>Usage Example</h3>
+                <pre><code><span class="comment"># Create a new stack</span>
+stack = <span class="function">Stack</span>()
+
+<span class="comment"># Push elements</span>
+stack.push(<span class="number">10</span>)
+stack.push(<span class="number">20</span>)
+stack.push(<span class="number">30</span>)
+
+<span class="comment"># Peek at top element</span>
+top = stack.peek()  <span class="comment"># Returns 30</span>
+
+<span class="comment"># Pop elements</span>
+item1 = stack.pop()  <span class="comment"># Returns 30</span>
+item2 = stack.pop()  <span class="comment"># Returns 20</span>
+
+<span class="comment"># Check stack status</span>
+<span class="function">print</span>(<span class="string">f"Size: {stack.size()}"</span>)
+<span class="function">print</span>(<span class="string">f"Empty: {stack.is_empty()}"</span>)</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stack = [];
+        let isAnimating = false;
+
+        function updateDisplay() {
+            const container = document.getElementById('stackContainer');
+            const emptyMessage = document.getElementById('emptyMessage');
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            if (stack.length === 0) {
+                container.appendChild(emptyMessage);
+            } else {
+                stack.forEach((item, index) => {
+                    const stackItem = document.createElement('div');
+                    stackItem.className = 'stack-item';
+                    stackItem.textContent = item;
+                    
+                    if (index === stack.length - 1) {
+                        const topIndicator = document.createElement('div');
+                        topIndicator.className = 'top-indicator';
+                        topIndicator.textContent = 'TOP';
+                        stackItem.appendChild(topIndicator);
+                    }
+                    
+                    container.appendChild(stackItem);
+                });
+            }
+            
+            // Update info
+            document.getElementById('stackSize').textContent = stack.length;
+            document.getElementById('topElement').textContent = stack.length > 0 ? stack[stack.length - 1] : 'None';
+            document.getElementById('isEmpty').textContent = stack.length === 0 ? 'True' : 'False';
+        }
+
+        function pushToStack() {
+            if (isAnimating) return;
+            
+            const input = document.getElementById('pushValue');
+            const value = input.value.trim();
+            
+            if (value === '') {
+                alert('Please enter a value to push');
+                return;
+            }
+            
+            isAnimating = true;
+            stack.push(value);
+            
+            // Update display first
+            updateDisplay();
+            
+            // Add animation class to the new item
+            const stackItems = document.querySelectorAll('.stack-item');
+            const newItem = stackItems[stackItems.length - 1];
+            if (newItem) {
+                newItem.classList.add('pushing');
+                
+                setTimeout(() => {
+                    newItem.classList.remove('pushing');
+                    isAnimating = false;
+                }, 600);
+            } else {
+                isAnimating = false;
+            }
+            
+            input.value = '';
+        }
+
+        function popFromStack() {
+            if (isAnimating) return;
+            
+            if (stack.length === 0) {
+                alert('Stack is empty! Cannot pop.');
+                return;
+            }
+            
+            isAnimating = true;
+            
+            // Add animation to top item
+            const stackItems = document.querySelectorAll('.stack-item');
+            const topItem = stackItems[stackItems.length - 1];
+            
+            if (topItem) {
+                topItem.classList.add('popping');
+                
+                setTimeout(() => {
+                    stack.pop();
+                    updateDisplay();
+                    isAnimating = false;
+                }, 600);
+            } else {
+                stack.pop();
+                updateDisplay();
+                isAnimating = false;
+            }
+        }
+
+        function peekStack() {
+            if (stack.length === 0) {
+                alert('Stack is empty! Nothing to peek.');
+                return;
+            }
+            
+            alert(`Top element: ${stack[stack.length - 1]}`);
+            
+            // Highlight top element
+            const stackItems = document.querySelectorAll('.stack-item');
+            const topItem = stackItems[stackItems.length - 1];
+            if (topItem) {
+                topItem.style.transform = 'scale(1.1)';
+                topItem.style.boxShadow = '0 0 20px #ffff00';
+                
+                setTimeout(() => {
+                    topItem.style.transform = 'scale(1)';
+                    topItem.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+                }, 1000);
+            }
+        }
+
+        function clearStack() {
+            if (stack.length === 0) {
+                alert('Stack is already empty!');
+                return;
+            }
+            
+            stack = [];
+            updateDisplay();
+        }
+
+        // Allow Enter key to push
+        document.getElementById('pushValue').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                pushToStack();
+            }
+        });
+
+        // Initial display update
+        updateDisplay();
+    </script>
+</body>
+</html>

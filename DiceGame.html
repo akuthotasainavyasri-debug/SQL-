@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <title>Dicee</title>
+    <style>.container {
+        width: 70%;
+        margin: auto;
+        text-align: center;
+      }
+      
+      .dice {
+        text-align: center;
+        display: inline-block;
+      
+      }
+      
+      body {
+        background-color: #393E46;
+      }
+      
+      h1 {
+        margin: 30px;
+        font-family: 'Lobster', cursive;
+        text-shadow: 5px 0 #232931;
+        font-size: 8rem;
+        color: #4ECCA3;
+      }
+      
+      p {
+        font-size: 2rem;
+        color: #4ECCA3;
+        font-family: 'Indie Flower', cursive;
+      }
+      
+      img {
+        width: 80%;
+      }
+      
+      footer {
+        margin-top: 5%;
+        color: #EEEEEE;
+        text-align: center;
+        font-family: 'Indie Flower', cursive;
+      
+      }
+      </style>
+    <link href="https://fonts.googleapis.com/css?family=Indie+Flower|Lobster" rel="stylesheet">
+
+  </head>
+  <body>
+
+    <div class="container">
+      <h1>Refresh Me</h1>
+
+      <div class="dice">
+        <p>Player 1</p>
+        <img class="img1" src="images/dice1.png">
+      </div>
+
+      <div class="dice">
+        <p>Player 2</p>
+        <img class="img2" src="images/dice2.png">
+      </div>
+
+    </div>
+
+
+  </body>
+
+  <footer>
+    <script>var randomNo = Math.floor(Math.random()*6)+1;
+        var randomDiceImage = "images/dice"+randomNo+".png";
+        
+        var img1 = document.querySelector(".img1").setAttribute("src",randomDiceImage);
+        // or// var img1 = document.querySelector(".img1").src=`${randomDiceImage}`;
+        
+        var randomNo2 = Math.floor(Math.random()*6)+1;
+        var randomDiceImage2 = "images/dice"+randomNo2+".png";
+        var img2 = document.querySelector(".img2").setAttribute("src",randomDiceImage2);
+        
+        var winnerDeclaration = document.querySelector("h1");
+        if(randomNo>randomNo2){
+        winnerDeclaration.innerHTML="🚩Player 1 is the winner!"
+        }
+        else if(randomNo<randomNo2){
+            winnerDeclaration.innerText="Player 2 is the winner🚩!"
+        }
+        else{
+        winnerDeclaration.innerText="Try again!"
+        }</script>
+  </footer>
+</html>
